@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 // Reads the one-line warning label from entry.txt, validates it against the
 // competition gate (UTF-8 text, 1-200 characters, exactly one line, not only
 // whitespace), then writes it unchanged to $MAKEFUN_OUTPUT_DIR/entry.txt.
+// The entry is kept short and plain ASCII: the ranking tie-break favours
+// fewer bytes, then the earlier receipt, so nothing here pads the line.
 const root = dirname(fileURLToPath(import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
 
@@ -25,6 +27,11 @@ function validateEntry(text: string): void {
   }
   if (text.includes("\n") || text.includes("\r")) {
     throw new Error("entry must be exactly one line");
+  }
+  for (const ch of text) {
+    if (ch.charCodeAt(0) < 0x20) {
+      throw new Error("entry must not contain control characters");
+    }
   }
 }
 
